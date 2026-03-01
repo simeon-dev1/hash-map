@@ -1,4 +1,6 @@
-import "./styles.css";
+console.log("🚀 Hash map architecture ready!");
 
-console.log("🚀 Webpack template ready!");
+import "./styles.css";
+import "./appRunners/homepageRunner.js"
+
 

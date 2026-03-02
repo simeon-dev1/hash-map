@@ -71,27 +71,62 @@ export class HashMap {
         const hash = this.hash(key);
         let current = this.arr[hash];
         
-        if (!current) return null;
+        if (!current) return false;
         
         // If first node matches
         if (current.key === key) {
-            this.arr[hash] = current.next;
-            return current;
+            this.arr[hash] = current.next || null;
+            return true;
         }
         
         // Search for node to remove
         while (current.next) {
             if (current.next.key === key) {
                 let removed = current.next;
-                current.next = current.next.next;
-                return removed;
+                current.next = current.next.next || null;
+                return true;
             }
             current = current.next;
         }
         
-        return null;
+        return false;
     }
 
+	length() {
+		return this.arr.length;
+	}
+
+	clear() {
+		this.arr = [];
+	}
+
+	keys() {
+		const nodeArray = this.getAllNodes();
+		let keysArr = [];
+		for (let node of nodeArray) {
+			keysArr.push(node.key);
+		}
+		return keysArr;
+	}
+
+	values() {
+		const nodeArray = this.getAllNodes();
+		let valuesArr = [];
+		for (let node of nodeArray) {
+			valuesArr.push(node.value)
+		}
+		return valuesArr;
+	}
+
+	entries() {
+		const nodeArray = this.getAllNodes();
+		let entriesArr = []
+		for (let node of nodeArray) {
+			entriesArr.push([node.key, node.value])
+		}
+		return entriesArr;
+	}
+   
     //HELPERS
     updateMapStatus() {
         // Count non-empty buckets
@@ -125,7 +160,7 @@ export class HashMap {
         this._rehashing = true;
         
         const nodes = this.getAllNodes();
-        this.arr = [];
+        this.clear();
         nodes.forEach(node => {
             this.set(node.key, node.value);
         });

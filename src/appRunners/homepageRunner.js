@@ -2,8 +2,7 @@ console.log("hi");
 
 import { HashMap } from "../Data/appData.js";
 
-// Copy this entire block and run it after your HashMap class
-/*
+/* FIRST TEST BLOCK
 console.log("=== TESTING HASH MAP GROWTH ===");
 
 // Create new map
@@ -53,6 +52,8 @@ console.log(map.has(">"))
 console.log(map.has("sjsb"))
 */
 
+
+//SECOND TEST BLOCK
 const test = new HashMap() // or HashMap() if using a factory
 
 test.set('apple', 'red')
@@ -72,3 +73,6 @@ test.set('moon', 'silver')
 
 console.log(test.capacity)
 console.log(test.updateMapStatus())
+console.log(test.keys())
+console.log(test.values())
+console.log(test.entries())

@@ -1,4 +1,7 @@
 // All Data processes are linked to here
+
+//NB: This file was largely refactored by Deepseek AI
+//model and works just as expected of it.
 export class HashMap {
     constructor(capacity = 16, loadFactor = 0.75) {
         this.capacity = capacity;

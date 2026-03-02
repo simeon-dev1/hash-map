@@ -1,64 +1,156 @@
 // All Data processes are linked to here
-export const Data = {
-	
-}
-
 export class HashMap {
-	loadFactor = 0.75;
-	capacity = 16;
-	arr = [];
+    constructor(capacity = 16, loadFactor = 0.75) {
+        this.capacity = capacity;
+        this.loadFactor = loadFactor;
+        this.arr = []
+    }
 
-	constructor() {}
+    hash(key) {
+      let hashCode = 0;
+    
+      const primeNumber = 31;
+      for (let i = 0; i < key.length; i++) {
+        hashCode = primeNumber * hashCode + key.charCodeAt(i);
+      }
+    
+      return hashCode % this.capacity;
+    } 
+    
 
-	hash(key) {
-	  let hashCode = 0;
-	
-	  const primeNumber = 31;
-	  for (let i = 0; i < key.length; i++) {
-	    hashCode += primeNumber * (hashCode % this.capacity) + key.charCodeAt(i);
-	  }
-	
-	  return hashCode % this.capacity;
-	}
+    set(key, value) {
+        let hash = this.hash(key);
+        let bucket = this.arr[hash]
 
-	set(key, value) {
-		let hash = this.hash(key);
-		let newNode = new Node(key, value)
+        if (!bucket) {
+            // Empty bucket: create new node
+            this.arr[hash] = new BucketNode(key, value);
+            this.updateMapStatus();
+            return "Value successfully added";
+        }
+        else {
+            // Bucket exists: traverse to find if key exists or append
+            let current = bucket;
+            while (current) {
+                if (current.key === key) {
+                    // Update existing key
+                    current.value = value;
+                    return "Value updated";
+                }
+                if (!current.next) break;
+                current = current.next;
+            }
+            // Key not found, append to end
+            current.next = new BucketNode(key, value);
+            this.updateMapStatus();
+            return "Value successfully added and linked";
+        }
 
-		if (!this.arr[hash].value) {
-			this.arr[hash] = newNode;
+        throw new Error("Something went wrong with set function")
+    }
 
-			this.updateMapStatus()
-			return "Value successfully added";
+    get(key) {
+        const hash = this.hash(key);
+        let current = this.arr[hash];
+        
+        while (current) {
+            if(current.key === key) { return current };
+            current = current.next;
+        }
+        return null;
+    }
 
-		}
-		else {
-			let current = this.arr[hash];
-			while(current.next) {
-				current = current.next;
-			}
-			current.next = newNode;
+    has(key) {
+      return this.get(key) !== null;
+    }
 
-			this.updateMapStatus()
-			return "value successfully added and linked";
-		}
+    remove(key) {
+        const hash = this.hash(key);
+        let current = this.arr[hash];
+        
+        if (!current) return null;
+        
+        // If first node matches
+        if (current.key === key) {
+            this.arr[hash] = current.next;
+            return current;
+        }
+        
+        // Search for node to remove
+        while (current.next) {
+            if (current.next.key === key) {
+                let removed = current.next;
+                current.next = current.next.next;
+                return removed;
+            }
+            current = current.next;
+        }
+        
+        return null;
+    }
 
-		throw new Error("Something went wrong with set function")
-	}
+    //HELPERS
+    updateMapStatus() {
+        // Count non-empty buckets
+        let usedBuckets = 0;
+        for (let i = 0; i < this.arr.length; i++) {
+            if (this.arr[i]) usedBuckets++;
+        }
+        
+        const condition = (usedBuckets / this.capacity) >= this.loadFactor;
+        if (condition) {
+            this.capacity = this.capacity * 2;
+            this.rehash();
+        }
+        return usedBuckets/this.capacity;
+    }
 
-	updateMapStatus() {
-		compArr = this.arr.filter(node => node !== null)
-		const condition = compArr.length/capacity >= loadFactor;
-		if (condition) {
-			this.capacity = this.capacity * 2;
-		}
-	}
+    getAllNodes() {
+        const nodeArray = [];
+        for (let i = 0; i < this.arr.length; i++) {
+            let current = this.arr[i];
+            while (current) {
+                nodeArray.push(current);
+                current = current.next;
+            }
+        }
+        return nodeArray;
+    }
+
+    rehash() {
+        if (this._rehashing) return;  // Prevent re-entry
+        this._rehashing = true;
+        
+        const nodes = this.getAllNodes();
+        this.arr = [];
+        nodes.forEach(node => {
+            this.set(node.key, node.value);
+        });
+        
+        this._rehashing = false;
+    }
+    
+    // For debugging
+    printMap() {
+        console.log(`Capacity: ${this.capacity}, Buckets: ${this.arr.length}`);
+        for (let i = 0; i < this.arr.length; i++) {
+            if (this.arr[i]) {
+                let current = this.arr[i];
+                let str = `${i}: `;
+                while (current) {
+                    str += `[${current.key}:${current.value}] → `;
+                    current = current.next;
+                }
+                console.log(str + 'null');
+            }
+        }
+    }
 }
 
-class Node {
-	constructor(key, value) {
-		this.key = key;
-		this.value = value;
-		this.next = null;
-	}
+class BucketNode {
+    constructor(key, value) {
+        this.key = key;
+        this.value = value;
+        this.next = null;
+    }
 }
